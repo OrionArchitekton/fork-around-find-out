@@ -1,4 +1,4 @@
-import type { RuntimeConfig } from "./config";
+import { isLiveAllowed, type RuntimeConfig } from "./config";
 import type { ProposedAction } from "./types";
 
 // The agent "brain". Given a natural-language task it proposes a concrete
@@ -108,12 +108,18 @@ function stub(task: string, why: string): ProposedAction {
 
 class StubBrain implements Brain {
   name = "stub";
+  constructor(private reason = "no-llm-key") {}
   async propose(task: string): Promise<ProposedAction> {
-    return stub(task, "no-llm-key");
+    return stub(task, this.reason);
   }
 }
 
 export function makeBrain(cfg: RuntimeConfig): Brain {
+  if (!isLiveAllowed(cfg)) {
+    return new StubBrain(
+      cfg.fireworksKey || cfg.anthropicKey ? "recorded-fixture-mode" : "no-llm-key",
+    );
+  }
   if (cfg.fireworksKey) return new FireworksBrain(cfg.fireworksKey);
   if (cfg.anthropicKey) return new AnthropicBrain(cfg.anthropicKey);
   return new StubBrain();

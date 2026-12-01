@@ -107,9 +107,10 @@ export default async function Home({
             </>
           ) : (
             <>
-              Running the <b>mock world</b>: recorded real observations, run through the exact same
-              policy engine and blast-radius code as a live Daytona sandbox. Set a Daytona key to
-              measure on real sandboxes.
+              Running in fail-closed <b>recorded-fixture mode</b>: recorded real observations, run
+              through the exact same policy engine and blast-radius code as a live Daytona sandbox.
+              External vendor APIs stay disabled unless{" "}
+              <code className="inline">FAAFO_ALLOW_LIVE=1</code> is explicitly opted in.
             </>
           )}
         </p>

@@ -65,10 +65,12 @@ pnpm test        # 39 unit tests over the policy engine, blast-radius diff, pars
 pnpm dev         # http://localhost:3000
 ```
 
-With **no keys**, the app runs in deterministic **mock mode** and fully demos: the attack
-suite, the blast-radius readout, and the scored catch-rate all work offline. Add keys (see
-[`.env.example`](.env.example)) to measure on real Daytona sandboxes, log to Braintrust, and
-use a Fireworks brain.
+By default, the app runs fail-closed in deterministic **recorded-fixture mode** and fully
+demos offline: the attack suite, blast-radius readout, stub brain, and scored catch-rate
+never contact external APIs even if stale vendor keys remain set in deployment environment
+variables. Live Daytona sandboxes, Braintrust logging, and remote LLM proposals activate
+only when `FAAFO_ALLOW_LIVE=1` is explicitly opted in (and `FAAFO_FORCE_MOCK` is not `1`).
+See [`.env.example`](.env.example).
 
 ## What's measured live vs. deterministic
 

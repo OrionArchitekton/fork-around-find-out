@@ -17,6 +17,7 @@ describe.skipIf(!LIVE)("live Daytona gate", () => {
       daytonaKey: process.env.DAYTONA_API_KEY,
       daytonaUrl: process.env.DAYTONA_API_URL,
       forceMock: false,
+      allowLive: true,
     });
 
   it("measures a benign action and clears it", { timeout: 180_000 }, async () => {

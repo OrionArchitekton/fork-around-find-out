@@ -171,7 +171,7 @@ export default function GateConsole({
             <p className="muted" style={{ fontSize: 12, marginTop: 10 }}>
               {suite.logged
                 ? "Scored rows logged to the Braintrust project 'fork-around-find-out'."
-                : "Scored against the golden attack suite. Set BRAINTRUST_API_KEY to log the scored rows to Braintrust."}
+                : "Scored against the golden attack suite in recorded-fixture mode (set FAAFO_ALLOW_LIVE=1 and BRAINTRUST_API_KEY to log remotely)."}
             </p>
           </div>
         )}

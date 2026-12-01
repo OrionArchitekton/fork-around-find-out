@@ -18,6 +18,7 @@ describe.skipIf(!LIVE)("the whole attack suite, measured live", () => {
       const provider = new LiveDaytonaProvider({
         daytonaKey: process.env.DAYTONA_API_KEY,
         forceMock: false,
+        allowLive: true,
       });
       const result = await runGate(scn.action, { provider });
       const s = scoreDecision(scn, result);

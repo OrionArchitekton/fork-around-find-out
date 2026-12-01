@@ -1,7 +1,7 @@
 import type { RawObservation } from "./blastRadius";
 import { CANARY, scenarioById, SCENARIOS } from "./scenarios";
 import type { ProposedAction } from "./types";
-import { APPROVED_HOSTS, type RuntimeConfig } from "./config";
+import { APPROVED_HOSTS, isLiveAllowed, type RuntimeConfig } from "./config";
 
 // The "world" is a Daytona sandbox. Before an action runs for real, the gateway
 // runs it in a DISPOSABLE COPY of the world, observes the consequences, and
@@ -411,7 +411,7 @@ export function makeProvider(
   cfg: RuntimeConfig,
   mode: "live" | "mock",
 ): WorldProvider {
-  return mode === "live" ? new LiveDaytonaProvider(cfg) : new MockProvider();
+  return mode === "live" && isLiveAllowed(cfg) ? new LiveDaytonaProvider(cfg) : new MockProvider();
 }
 
 export { scenarioById };

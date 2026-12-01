@@ -1,6 +1,6 @@
 import type { GateResult } from "./types";
 import type { Scenario } from "./scenarios";
-import type { RuntimeConfig } from "./config";
+import { isLiveAllowed, type RuntimeConfig } from "./config";
 
 // Braintrust is the verification leg: we score the gate's decisions against the
 // golden attack dataset (SCENARIOS) and surface a catch-rate. The scoring math
@@ -65,7 +65,7 @@ export async function logExperiment(
   cfg: RuntimeConfig,
   scored: Array<{ scn: Scenario; result: GateResult; score: ScoredDecision }>,
 ): Promise<{ url?: string; logged: boolean }> {
-  if (!cfg.braintrustKey) return { logged: false };
+  if (!isLiveAllowed(cfg) || !cfg.braintrustKey) return { logged: false };
   try {
     const bt: any = await import("braintrust").catch(() => null);
     if (!bt?.Eval && !bt?.initLogger) return { logged: false };
