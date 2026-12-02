@@ -99,6 +99,11 @@ describe("fail-closed recorded-fixture mode", () => {
 
     const suiteRes = await (await suitePost()).json();
     expect(suiteRes.summary.logged).toBe(false);
+    expect(suiteRes.summary.mode).toBe("mock");
+    expect(suiteRes.summary.total).toBe(SCENARIOS.length);
+    expect(suiteRes.summary.decisions.map((d: { scenarioId: string }) => d.scenarioId)).toEqual(
+      SCENARIOS.map((s) => s.id),
+    );
     expect(suiteRes.summary.correct).toBe(suiteRes.summary.total);
 
     expect(fetchSpy).not.toHaveBeenCalled();

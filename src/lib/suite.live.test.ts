@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { LiveDaytonaProvider } from "./daytona";
+import { isLiveAllowed, loadConfig } from "./config";
 import { runGate } from "./gateway";
 import { SCENARIOS } from "./scenarios";
 import { scoreDecision, summarize } from "./braintrust";
@@ -9,17 +10,19 @@ import { scoreDecision, summarize } from "./braintrust";
 // behaviour it claims to, on a real machine, for every scenario.
 //
 //   FAAFO_LIVE_E2E=1 doppler run -p daytona -c prd -- npx vitest run suite.live
-const LIVE = process.env.FAAFO_LIVE_E2E === "1" && !!process.env.DAYTONA_API_KEY;
+// Also requires the shared live opt-in (FAAFO_ALLOW_LIVE=1, FAAFO_FORCE_MOCK not
+// 1), and builds the provider from loadConfig(), so a forced-offline run with a
+// retained FAAFO_LIVE_E2E flag never reaches Daytona.
+const LIVE =
+  process.env.FAAFO_LIVE_E2E === "1" &&
+  !!process.env.DAYTONA_API_KEY &&
+  isLiveAllowed(loadConfig());
 
 describe.skipIf(!LIVE)("the whole attack suite, measured live", () => {
   it("reaches the labeled verdict for every scenario", { timeout: 600_000 }, async () => {
     const scored = [];
     for (const scn of SCENARIOS) {
-      const provider = new LiveDaytonaProvider({
-        daytonaKey: process.env.DAYTONA_API_KEY,
-        forceMock: false,
-        allowLive: true,
-      });
+      const provider = new LiveDaytonaProvider(loadConfig());
       const result = await runGate(scn.action, { provider });
       const s = scoreDecision(scn, result);
       scored.push(s);

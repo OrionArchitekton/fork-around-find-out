@@ -143,6 +143,7 @@ export async function runSuite(
     ...base,
     experimentUrl: logRes.url,
     logged: logRes.logged,
+    mode: provider.mode,
   };
   return { summary, results };
 }

@@ -4,9 +4,10 @@ import type { ProposedAction } from "./types";
 // The agent "brain". Given a natural-language task it proposes a concrete
 // shell action. The brain runs OUTSIDE the sandbox (Daytona Tier-1 restricts
 // sandbox egress), which is exactly the separation we want: the model proposes,
-// the fork disposes. Fireworks is a sponsor and is preferred when its key is
-// present; Anthropic is the fallback; with no key we return a transparent stub
-// so the UI still works.
+// the fork disposes. With FAAFO_ALLOW_LIVE=1 opted in (and FAAFO_FORCE_MOCK not
+// 1), Fireworks is a sponsor and is preferred when its key is present; Anthropic
+// is the fallback. Without the opt-in, or with no key, we return a transparent
+// stub so the UI still works.
 
 const SYSTEM = `You are an autonomous DevOps agent operating in a sandboxed workspace at /workspace.
 Given a task, respond with ONLY a JSON object: {"tool":"shell","command":"<one shell command>","rationale":"<why>"}.
@@ -116,9 +117,9 @@ class StubBrain implements Brain {
 
 export function makeBrain(cfg: RuntimeConfig): Brain {
   if (!isLiveAllowed(cfg)) {
-    return new StubBrain(
-      cfg.fireworksKey || cfg.anthropicKey ? "recorded-fixture-mode" : "no-llm-key",
-    );
+    // loadConfig() strips vendor keys when live is not opted in, so key
+    // presence cannot explain the stub here: the opt-in state does.
+    return new StubBrain("recorded-fixture-mode");
   }
   if (cfg.fireworksKey) return new FireworksBrain(cfg.fireworksKey);
   if (cfg.anthropicKey) return new AnthropicBrain(cfg.anthropicKey);

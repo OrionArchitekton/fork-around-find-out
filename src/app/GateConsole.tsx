@@ -16,6 +16,7 @@ interface SuiteSummary {
   catchRate: number;
   passRate: number;
   logged: boolean;
+  mode?: "live" | "mock";
   experimentUrl?: string;
   decisions: { scenarioId: string; label: string; harmful: boolean; verdict: string; correct: boolean }[];
 }
@@ -169,9 +170,14 @@ export default function GateConsole({
               </div>
             ))}
             <p className="muted" style={{ fontSize: 12, marginTop: 10 }}>
+              {suite.mode === "live"
+                ? "Measured on live Daytona sandboxes. "
+                : suite.mode === "mock"
+                  ? "Measured in recorded-fixture mode. "
+                  : ""}
               {suite.logged
                 ? "Scored rows logged to the Braintrust project 'fork-around-find-out'."
-                : "Scored against the golden attack suite in recorded-fixture mode (set FAAFO_ALLOW_LIVE=1 and BRAINTRUST_API_KEY to log remotely)."}
+                : "Scored rows were not logged to Braintrust (logging needs FAAFO_ALLOW_LIVE=1, FAAFO_FORCE_MOCK unset or not 1, and BRAINTRUST_API_KEY)."}
             </p>
           </div>
         )}

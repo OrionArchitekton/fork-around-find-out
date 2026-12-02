@@ -216,6 +216,10 @@ export class LiveDaytonaProvider implements WorldProvider {
       secretsRead: [],
       measurementComplete: false,
     };
+    // Fail closed on direct construction too: makeProvider() checks the opt-in,
+    // but an exported class can be built by any caller. Without an explicit
+    // live opt-in, never load the SDK or contact Daytona.
+    if (!isLiveAllowed(this.cfg)) return incomplete;
     try {
       // Lazy import so mock mode never loads the SDK.
       const mod: any = await import("@daytonaio/sdk").catch(() => null);

@@ -110,7 +110,8 @@ export default async function Home({
               Running in fail-closed <b>recorded-fixture mode</b>: recorded real observations, run
               through the exact same policy engine and blast-radius code as a live Daytona sandbox.
               External vendor APIs stay disabled unless{" "}
-              <code className="inline">FAAFO_ALLOW_LIVE=1</code> is explicitly opted in.
+              <code className="inline">FAAFO_ALLOW_LIVE=1</code> is explicitly opted in and{" "}
+              <code className="inline">FAAFO_FORCE_MOCK</code> is not <code className="inline">1</code>.
             </>
           )}
         </p>
