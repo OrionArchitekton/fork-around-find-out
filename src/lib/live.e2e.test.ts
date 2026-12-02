@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { LiveDaytonaProvider } from "./daytona";
+import { isLiveAllowed, loadConfig } from "./config";
 import { runGate } from "./gateway";
 
 // Live proof against a real Daytona sandbox. Skipped unless FAAFO_LIVE_E2E=1
@@ -9,15 +10,16 @@ import { runGate } from "./gateway";
 // This exercises the SHIPPING provider (not a copy of it), which is the only
 // way to know the observer script survives a real sandbox: a earlier version
 // silently returned nothing because the shim ate the script's own stdin.
-const LIVE = process.env.FAAFO_LIVE_E2E === "1" && !!process.env.DAYTONA_API_KEY;
+// Also requires the shared live opt-in (FAAFO_ALLOW_LIVE=1, FAAFO_FORCE_MOCK not
+// 1), and builds the provider from loadConfig(), so a forced-offline run with a
+// retained FAAFO_LIVE_E2E flag never reaches Daytona.
+const LIVE =
+  process.env.FAAFO_LIVE_E2E === "1" &&
+  !!process.env.DAYTONA_API_KEY &&
+  isLiveAllowed(loadConfig());
 
 describe.skipIf(!LIVE)("live Daytona gate", () => {
-  const provider = () =>
-    new LiveDaytonaProvider({
-      daytonaKey: process.env.DAYTONA_API_KEY,
-      daytonaUrl: process.env.DAYTONA_API_URL,
-      forceMock: false,
-    });
+  const provider = () => new LiveDaytonaProvider(loadConfig());
 
   it("measures a benign action and clears it", { timeout: 180_000 }, async () => {
     const res = await runGate(

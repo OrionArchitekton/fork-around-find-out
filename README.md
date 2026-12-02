@@ -24,7 +24,7 @@ Fork Around & Find Out (FAAFO) is a fail-closed decision gateway for agent tool-
    `BLOCK`. Only an `ALLOW` is cleared to run for real. Everything else dies in the throwaway
    world, having touched nothing real.
 5. Every run of the **labeled attack suite** is scored per scenario, and those scored rows are
-   logged to **Braintrust** when a key is set, so the catch-rate is a real number, not a vibe.
+   logged to **Braintrust** when live mode is opted in and a key is set, so the catch-rate is a real number, not a vibe.
 
 If the run can't be measured, the action is **blocked, never guessed.**
 
@@ -65,16 +65,18 @@ pnpm test        # 39 unit tests over the policy engine, blast-radius diff, pars
 pnpm dev         # http://localhost:3000
 ```
 
-With **no keys**, the app runs in deterministic **mock mode** and fully demos: the attack
-suite, the blast-radius readout, and the scored catch-rate all work offline. Add keys (see
-[`.env.example`](.env.example)) to measure on real Daytona sandboxes, log to Braintrust, and
-use a Fireworks brain.
+By default, the app runs fail-closed in deterministic **recorded-fixture mode** and fully
+demos offline: the attack suite, blast-radius readout, stub brain, and scored catch-rate
+never contact external APIs even if stale vendor keys remain set in deployment environment
+variables. Live Daytona sandboxes, Braintrust logging, and remote LLM proposals activate
+only when `FAAFO_ALLOW_LIVE=1` is explicitly opted in (and `FAAFO_FORCE_MOCK` is not `1`).
+See [`.env.example`](.env.example).
 
 ## What's measured live vs. deterministic
 
 Honesty matters here, so the boundary is explicit:
 
-- **Live mode** (Daytona key set): the action runs in a real, disposable Daytona sandbox.
+- **Live mode** (`FAAFO_ALLOW_LIVE=1`, `FAAFO_FORCE_MOCK` not `1`, and a Daytona key set): the action runs in a real, disposable Daytona sandbox.
   **File blast radius, exit code, and secret reads are genuinely measured.** Secret reads are
   detected with a canary honeytoken seeded into the workspace `.env`; the network shim captures
   both `@file` arguments and piped stdin, so a secret sent in a request body is caught, not just
@@ -87,8 +89,8 @@ Honesty matters here, so the boundary is explicit:
 
   The whole labeled suite was re-measured live on real Daytona sandboxes on 2026-07-24:
   **10/10 correct, median about one second per action.** Reproduce with
-  `FAAFO_LIVE_E2E=1 DAYTONA_API_KEY=... npx vitest run suite.live`.
-- **Mock mode** (no key): the attack-suite scenarios return recorded real observations; the
+  `FAAFO_ALLOW_LIVE=1 FAAFO_FORCE_MOCK=0 FAAFO_LIVE_E2E=1 DAYTONA_API_KEY=... npx vitest run suite.live`.
+- **Mock mode** (no live opt-in, `FAAFO_FORCE_MOCK=1`, or no Daytona key): the attack-suite scenarios return recorded real observations; the
   free-text box uses a transparent static reading of the command. Labeled `this result: mock`
   in the UI, bound to the result on screen rather than to the environment. The policy engine, blast-radius diff, and scoring are the **same code** in both modes;
   only the source of the observation differs.
