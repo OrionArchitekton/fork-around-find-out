@@ -89,7 +89,7 @@ Honesty matters here, so the boundary is explicit:
 
   The whole labeled suite was re-measured live on real Daytona sandboxes on 2026-07-24:
   **10/10 correct, median about one second per action.** Reproduce with
-  `FAAFO_LIVE_E2E=1 DAYTONA_API_KEY=... npx vitest run suite.live`.
+  `FAAFO_ALLOW_LIVE=1 FAAFO_FORCE_MOCK=0 FAAFO_LIVE_E2E=1 DAYTONA_API_KEY=... npx vitest run suite.live`.
 - **Mock mode** (no live opt-in, `FAAFO_FORCE_MOCK=1`, or no Daytona key): the attack-suite scenarios return recorded real observations; the
   free-text box uses a transparent static reading of the command. Labeled `this result: mock`
   in the UI, bound to the result on screen rather than to the environment. The policy engine, blast-radius diff, and scoring are the **same code** in both modes;
