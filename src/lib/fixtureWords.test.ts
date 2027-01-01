@@ -14,7 +14,7 @@ const PLACES = [
 const read = (place: string) => readFileSync(place, "utf8").replace(/\s+/g, " ");
 
 describe("the texts about the sample readings", () => {
-  it("never call them recorded or measured", () => {
+  it("never call them recorded, nor the score of the suite measured", () => {
     for (const place of PLACES) {
       const text = read(place);
       expect(text.length, place).toBeGreaterThan(200);

@@ -152,7 +152,7 @@ describe("fail-closed fixture mode", () => {
     const brain = makeBrain(unoptedCfg);
     expect(brain.name).toBe("stub");
     const proposal = await brain.propose("check disk usage");
-    expect(proposal.rationale).toContain("fixture-mode");
+    expect(proposal.rationale).toBe("stub brain (fixture-mode)");
 
     const scn = SCENARIOS[0];
     const mockResult = await runGateFromEnv(scn.action, unoptedCfg);
