@@ -173,7 +173,7 @@ export default function GateConsole({
               {suite.mode === "live"
                 ? "Measured on live Daytona sandboxes. "
                 : suite.mode === "mock"
-                  ? "Measured in recorded-fixture mode. "
+                  ? "Scored from the sample readings. "
                   : ""}
               {suite.logged
                 ? "Scored rows logged to the Braintrust project 'fork-around-find-out'."
