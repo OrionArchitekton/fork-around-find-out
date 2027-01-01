@@ -40,7 +40,7 @@ function seedVendorKeys() {
   process.env.ANTHROPIC_API_KEY = "ant_test_fixture_only";
 }
 
-describe("fail-closed recorded-fixture mode", () => {
+describe("fail-closed fixture mode", () => {
   it("keeps all vendor keys disabled and emits 0 network calls by default even when env keys exist", async () => {
     seedVendorKeys();
     delete process.env.FAAFO_ALLOW_LIVE;
@@ -48,7 +48,7 @@ describe("fail-closed recorded-fixture mode", () => {
 
     const fetchSpy = vi
       .spyOn(globalThis, "fetch")
-      .mockRejectedValue(new Error("unexpected external fetch in recorded-fixture mode"));
+      .mockRejectedValue(new Error("unexpected external fetch in fixture mode"));
 
     const cfg = loadConfig();
     expect(cfg.forceMock).toBe(true);
@@ -109,7 +109,7 @@ describe("fail-closed recorded-fixture mode", () => {
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
-  it("forces recorded-fixture mode when FAAFO_FORCE_MOCK=1 even if FAAFO_ALLOW_LIVE=1", async () => {
+  it("forces fixture mode when FAAFO_FORCE_MOCK=1 even if FAAFO_ALLOW_LIVE=1", async () => {
     seedVendorKeys();
     process.env.FAAFO_ALLOW_LIVE = "1";
     process.env.FAAFO_FORCE_MOCK = "1";
@@ -152,7 +152,7 @@ describe("fail-closed recorded-fixture mode", () => {
     const brain = makeBrain(unoptedCfg);
     expect(brain.name).toBe("stub");
     const proposal = await brain.propose("check disk usage");
-    expect(proposal.rationale).toContain("recorded-fixture-mode");
+    expect(proposal.rationale).toBe("stub brain (fixture-mode)");
 
     const scn = SCENARIOS[0];
     const mockResult = await runGateFromEnv(scn.action, unoptedCfg);

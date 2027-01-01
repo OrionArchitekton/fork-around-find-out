@@ -119,7 +119,7 @@ export function makeBrain(cfg: RuntimeConfig): Brain {
   if (!isLiveAllowed(cfg)) {
     // loadConfig() strips vendor keys when live is not opted in, so key
     // presence cannot explain the stub here: the opt-in state does.
-    return new StubBrain("recorded-fixture-mode");
+    return new StubBrain("fixture-mode");
   }
   if (cfg.fireworksKey) return new FireworksBrain(cfg.fireworksKey);
   if (cfg.anthropicKey) return new AnthropicBrain(cfg.anthropicKey);

@@ -1,5 +1,5 @@
 // Central config + mode selection. Defaults fail-closed to deterministic
-// recorded-fixture mode so stale deployment env keys cannot trigger external
+// fixture mode so stale deployment env keys cannot trigger external
 // sponsor calls unless FAAFO_ALLOW_LIVE=1 is explicitly opted in.
 
 export interface RuntimeConfig {
